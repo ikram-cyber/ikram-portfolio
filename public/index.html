@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKRAM CYBER | Digital Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&display=swap');
+        body { background: #050505; color: #eee; font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(15, 15, 15, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(16, 185, 129, 0.2); transition: 0.4s; }
+        .glass:hover { border-color: #10b981; transform: translateY(-5px); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.1); }
+        .neon-text { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        .badge { background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body class="p-6 md:p-20 selection:bg-emerald-500 selection:text-black">
+
+    <header class="max-w-6xl mx-auto mb-20 text-center md:text-left">
+        <p class="neon-text font-bold tracking-[0.3em] mb-2 uppercase text-sm">Official Portfolio</p>
+        <h1 class="text-4xl md:text-6xl font-black italic uppercase tracking-tighter">IKRAM <span class="text-emerald-500">CYBER</span></h1>
+        <p class="text-gray-500 mt-4 text-sm md:text-base max-w-2xl">Digital Architect crafting high-performance tools, enterprise systems, and open-source solutions.</p>
+        <div class="h-1 w-20 bg-emerald-500 mt-6 mx-auto md:mx-0"></div>
+    </header>
+
+    <main id="repo-grid" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="col-span-full text-center py-10">
+            <i class="fas fa-circle-notch fa-spin text-4xl text-emerald-500 mb-4"></i>
+            <p class="text-gray-500 italic tracking-widest text-xs uppercase">Fetching Projects from Server...</p>
+        </div>
+    </main>
+
+    <footer class="max-w-6xl mx-auto mt-32 pt-10 border-t border-emerald-900/30 text-center flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-gray-600 text-[10px] tracking-widest uppercase">Digital Architect © 2026 | Built for Humanity</p>
+        <a href="https://github.com/ikram-cyber" target="_blank" class="text-emerald-500 hover:text-white transition-colors text-2xl">
+            <i class="fab fa-github"></i>
+        </a>
+    </footer>
+
+    <script>
+        // Ganti username kalau perlu, tapi ini udah pas sama punya lu
+        const username = 'ikram-cyber';
+        const repoGrid = document.getElementById('repo-grid');
+
+        // Fungsi narik data dari GitHub
+        async function fetchRepos() {
+            try {
+                // Ambil semua repo yang di-update terakhir
+                const response = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=12`);
+                const repos = await response.json();
+                
+                repoGrid.innerHTML = ''; // Hapus animasi loading
+
+                repos.forEach(repo => {
+                    // Cuma tampilin project asli lu (bukan hasil fork/copy dari orang)
+                    if(!repo.fork) {
+                        const card = `
+                            <div class="glass p-8 rounded-3xl relative flex flex-col h-full group">
+                                <div class="flex justify-between items-start mb-6">
+                                    <i class="fas fa-microchip text-3xl text-emerald-500/40 group-hover:text-emerald-500 transition-colors"></i>
+                                    <a href="${repo.html_url}" target="_blank" class="text-gray-500 hover:text-emerald-400 text-xl transition-colors"><i class="fas fa-external-link-alt"></i></a>
+                                </div>
+                                
+                                <h3 class="text-xl font-black uppercase italic mb-3 group-hover:text-emerald-400 transition-colors">${repo.name.replace(/-/g, ' ')}</h3>
+                                
+                                <p class="text-gray-400 text-xs leading-relaxed mb-6 flex-grow">
+                                    ${repo.description || 'Advanced digital solution system developed by Ikram Cyber.'}
+                                </p>
+                                
+                                <div class="flex flex-wrap gap-2 mt-auto border-t border-gray-800 pt-4">
+                                    <span class="badge uppercase">${repo.language || 'Code'}</span>
+                                    <span class="badge uppercase"><i class="fas fa-star mr-1"></i>${repo.stargazers_count}</span>
+                                </div>
+                            </div>
+                        `;
+                        repoGrid.innerHTML += card;
+                    }
+                });
+            } catch (error) {
+                repoGrid.innerHTML = '<p class="text-red-500 col-span-full text-center font-bold">FATAL ERROR: Failed to load database.</p>';
+            }
+        }
+
+        fetchRepos();
+    </script>
+</body>
+</html>
